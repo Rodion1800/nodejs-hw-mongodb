@@ -1,21 +1,48 @@
 import createError from 'http-errors';
 import {
-  getAllContactsService,
   getContactByIdService,
   createContactService, 
   updateContactService,
    deleteContactService,
+  getContactsPaginatedService,
 } from '../services/contacts.js';
 
 export const getAllContacts = async (req, res) => {
-  const contacts = await getAllContactsService();
+  const q = req.validatedQuery || req.query;
+
+  const page = Math.max(parseInt(q.page, 10) || 1, 1);
+  const perPageRaw = parseInt(q.perPage, 10) || 10;
+  const perPage = Math.min(Math.max(perPageRaw, 1), 100);
+
+  const sortBy = q.sortBy || 'name';
+  const sortOrder = q.sortOrder === 'desc' ? 'desc' : 'asc';
+
+  const type = q.type;
+  const isFavourite =
+    typeof q.isFavourite === 'boolean'
+      ? q.isFavourite
+      : (typeof q.isFavourite === 'string'
+          ? q.isFavourite.toLowerCase() === 'true'
+          : undefined);
+
+  const { data, totalItems, totalPages } =
+    await getContactsPaginatedService({ page, perPage, sortBy, sortOrder, type, isFavourite });
 
   res.status(200).json({
     status: 200,
     message: 'Successfully found contacts!',
-    data: contacts,
+    data: {
+      data,
+      page,
+      perPage,
+      totalItems,
+      totalPages,
+      hasPreviousPage: page > 1,
+      hasNextPage: page < totalPages,
+    },
   });
 };
+
 
 export const getContactById = async (req, res) => {
   const { contactId } = req.params;
@@ -77,3 +104,4 @@ export const deleteContact = async (req, res) => {
 
   res.status(204).send(); 
 };
+
