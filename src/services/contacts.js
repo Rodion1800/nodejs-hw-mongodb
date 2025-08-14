@@ -4,8 +4,8 @@ export const getAllContactsService = async () => {
   return Contact.find();
 };
 
-export const getContactByIdService = async (contactId) => {
-  return Contact.findById(contactId);
+export const getContactByIdService = async (contactId, userId) => {
+  return Contact.findOne({ _id: contactId, userId });
 };
 
 export const createContactService = async (contactData) => {
@@ -13,26 +13,25 @@ export const createContactService = async (contactData) => {
   return newContact;
 };
 
-export const updateContactService = async (contactId, updateData) => {
-  const updatedContact = await Contact.findByIdAndUpdate(
-    contactId,
+export const updateContactService = async (contactId, updateData, userId) => {
+  return Contact.findOneAndUpdate(
+    { _id: contactId, userId },
     updateData,
-    { new: true } 
+    { new: true }
   );
-  return updatedContact;
 };
 
-export const deleteContactService = async (contactId) => {
-  return Contact.findByIdAndDelete(contactId);
+export const deleteContactService = async (contactId, userId) => {
+  return Contact.findOneAndDelete({ _id: contactId, userId });
 };
-export const getContactsPaginatedService = async ({ page, perPage, sortBy, sortOrder, type, isFavourite }) => {
+export const getContactsPaginatedService = async ({ page, perPage, sortBy, sortOrder, type, isFavourite, userId }) => {
   const skip = (page - 1) * perPage;
 
  
   const sort = {};
   if (sortBy) sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
 
-  const filter = {};
+  const filter = {userId};
   if (type) filter.contactType = type;
   if (typeof isFavourite === 'boolean') filter.isFavourite = isFavourite;
 

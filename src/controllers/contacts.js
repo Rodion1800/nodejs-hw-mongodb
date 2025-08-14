@@ -26,7 +26,7 @@ export const getAllContacts = async (req, res) => {
           : undefined);
 
   const { data, totalItems, totalPages } =
-    await getContactsPaginatedService({ page, perPage, sortBy, sortOrder, type, isFavourite });
+    await getContactsPaginatedService({ page, perPage, sortBy, sortOrder, type, isFavourite, userId: req.user._id, });
 
   res.status(200).json({
     status: 200,
@@ -47,7 +47,7 @@ export const getAllContacts = async (req, res) => {
 export const getContactById = async (req, res) => {
   const { contactId } = req.params;
 
-  const contact = await getContactByIdService(contactId);
+  const contact = await getContactByIdService(contactId, req.user._id);
 
   if (!contact) {
     throw createError(404, 'Contact not found');
@@ -60,14 +60,21 @@ export const getContactById = async (req, res) => {
   });
 };
 
-export const createContact = async (req, res) => {
-  const { name, phoneNumber, contactType } = req.body;
 
-  if (!name || !phoneNumber || !contactType) {
-    throw createError(400, 'Missing required fields');
-  }
 
-  const newContact = await createContactService(req.body);
+export const createContact = async (req, res, next) => {
+  const { name, phoneNumber, email, isFavourite, contactType } = req.body;
+  const userId = req.user._id; // ВАЖЛИВО
+
+ const newContact = await createContactService({
+  name,
+  phoneNumber,
+  email,
+  isFavourite,
+  contactType,
+  userId,
+});
+
 
   res.status(201).json({
     status: 201,
@@ -80,7 +87,7 @@ export const updateContact = async (req, res) => {
   const { contactId } = req.params;
   const updateData = req.body;
 
-  const updatedContact = await updateContactService(contactId, updateData);
+  const updatedContact = await updateContactService(contactId, updateData, req.user._id);
 
   if (!updatedContact) {
     throw createError(404, 'Contact not found');
@@ -96,7 +103,7 @@ export const updateContact = async (req, res) => {
 export const deleteContact = async (req, res) => {
   const { contactId } = req.params;
 
-  const deleted = await deleteContactService(contactId);
+  const deleted = await deleteContactService(contactId, req.user._id);
 
   if (!deleted) {
     throw createError(404, 'Contact not found');

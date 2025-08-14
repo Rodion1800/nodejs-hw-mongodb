@@ -11,8 +11,11 @@ import { validateBody } from '../middlewares/validateBody.js';
 import { isValidId } from '../middlewares/isValidId.js';
 import { createContactSchema, updateContactSchema, listContactsQuerySchema } from '../validation/contactsSchemas.js';
 import { validateQuery } from '../middlewares/validateQuery.js';
+import { authenticate } from '../middlewares/authenticate.js';
 
 const router = express.Router();
+
+router.use(authenticate);
 
 router.get(
   '/',
