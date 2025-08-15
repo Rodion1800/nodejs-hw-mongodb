@@ -64,7 +64,9 @@ export const getContactById = async (req, res) => {
 
 export const createContact = async (req, res, next) => {
   const { name, phoneNumber, email, isFavourite, contactType } = req.body;
-  const userId = req.user._id; // ВАЖЛИВО
+  const userId = req.user._id; 
+
+  const photo = req.file ? req.file.path : null;
 
  const newContact = await createContactService({
   name,
@@ -73,8 +75,11 @@ export const createContact = async (req, res, next) => {
   isFavourite,
   contactType,
   userId,
+  photo,
 });
 
+console.log('FILE:', req.file);
+console.log('BODY:', req.body);
 
   res.status(201).json({
     status: 201,
@@ -86,6 +91,10 @@ export const createContact = async (req, res, next) => {
 export const updateContact = async (req, res) => {
   const { contactId } = req.params;
   const updateData = req.body;
+
+    if (req.file) {
+    updateData.photo = req.file.path;
+  }
 
   const updatedContact = await updateContactService(contactId, updateData, req.user._id);
 

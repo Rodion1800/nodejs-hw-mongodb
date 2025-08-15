@@ -12,6 +12,7 @@ import { isValidId } from '../middlewares/isValidId.js';
 import { createContactSchema, updateContactSchema, listContactsQuerySchema } from '../validation/contactsSchemas.js';
 import { validateQuery } from '../middlewares/validateQuery.js';
 import { authenticate } from '../middlewares/authenticate.js';
+import  upload from '../middlewares/upload.js';
 
 const router = express.Router();
 
@@ -23,9 +24,16 @@ router.get(
   ctrlWrapper(getAllContacts)
 );
 router.get('/:contactId', isValidId, ctrlWrapper(getContactById));
-router.post('/', validateBody(createContactSchema), ctrlWrapper(createContact)); 
-router.patch('/:contactId',
+router.post(
+  '/',
+  upload.single('photo'),
+  validateBody(createContactSchema),
+  ctrlWrapper(createContact)
+);
+router.patch(
+  '/:contactId',
   isValidId,
+  upload.single('photo'),
   validateBody(updateContactSchema),
   ctrlWrapper(updateContact)
 );

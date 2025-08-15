@@ -27,6 +27,7 @@ const contactSchema = new mongoose.Schema(
       default: 'personal',
     },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+     photo: { type: String },
   },
   {
     timestamps: true, 

@@ -3,6 +3,8 @@ import { registerUser, loginUser, refreshSession, logoutUser, } from '../control
 import { validateBody } from '../middlewares/validateBody.js';
 import { registerSchema, loginSchema } from '../validation/authSchemas.js';
 import { ctrlWrapper } from '../utils/ctrlWrapper.js';
+import { sendResetPasswordEmail } from '../controllers/auth.js';
+import { sendResetEmailSchema } from '../validation/authSchemas.js';
 
 const router = express.Router();
 
@@ -14,4 +16,10 @@ router.post('/login', validateBody(loginSchema), ctrlWrapper(loginUser));
 router.post('/refresh', ctrlWrapper(refreshSession));
 
 router.post('/logout', ctrlWrapper(logoutUser));
+
+router.post(
+  '/send-reset-email',
+  validateBody(sendResetEmailSchema),
+  ctrlWrapper(sendResetPasswordEmail)
+);
 export default router;
